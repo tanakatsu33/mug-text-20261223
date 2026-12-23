@@ -1,3 +1,4 @@
+import { Buffer } from "node:buffer";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -16,6 +17,13 @@ if (
   throw new Error("Entry must be 1–160 characters and contain no line breaks.");
 }
 
+// The file contract includes one trailing LF and exactly 149 UTF-8 bytes.
+const entryFileContents = `${text}\n`;
+const expectedEntryBytes = 149;
+if (Buffer.byteLength(entryFileContents, "utf8") !== expectedEntryBytes) {
+  throw new Error(`Entry file must be exactly ${expectedEntryBytes} UTF-8 bytes.`);
+}
+
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "entry.txt"), `${text}\n`, "utf8");
+writeFileSync(join(outputDir, "entry.txt"), entryFileContents, "utf8");
